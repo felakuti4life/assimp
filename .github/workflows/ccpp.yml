@@ -109,8 +109,8 @@ jobs:
       run: cd build/bin && ./unit ${{ steps.hunter_extra_test_args.outputs.args }}
       shell: bash
 
-    - uses: actions/upload-artifact@v7
-      if: matrix.name == 'windows-msvc'
+    - uses: actions/upload-artifact@v3
+      if: contains(matrix.name,'windows')
       with:
         name: 'assimp-bins-${{ matrix.name }}'
         path: build/bin/assimp*.exe
@@ -141,7 +141,7 @@ jobs:
           prerelease: true
       - run: |
           echo '${{steps.create-release.outputs.upload_url}}' > release_upload_url.txt
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v1
         with:
           name: create-release
           path: release_upload_url.txt
@@ -182,13 +182,13 @@ jobs:
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
     steps:
-      - uses: softprops/action-gh-release@v3
+      - uses: softprops/action-gh-release@v1
         with:
           name: create-release
       - id: upload-url
         run: |
           echo "url=$(cat create-release/release_upload_url.txt)" >> $GITHUB_OUTPUT
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@v1
         with:
           name: 'assimp-bins-${{ matrix.name }}-${{ github.sha }}'
       - uses: actions/upload-release-asset@v1
